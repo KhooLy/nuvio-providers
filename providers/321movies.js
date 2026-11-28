@@ -182,7 +182,6 @@ function getStreams(tmdbId, mediaType, season, episode) {
         params[key] = value;
         return "";
       });
-      params.h = "1";
       params.lang = "en";
       var masterBase = paramsMatch[2];
       var servers = [];
