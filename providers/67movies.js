@@ -1,5 +1,5 @@
-var API_BASE = "https://api.vidqueen.st";
-var PLAYER_BASE = "https://player.vidqueen.st";
+var API_BASE = "https://q.vidgold.vip";
+var PLAYER_BASE = "https://vidqueen.st";
 var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36";
 
 var API_HEADERS = {
@@ -22,6 +22,8 @@ var STREAM_HEADERS = {
 
 var SERVER_LABELS = {
   "s1": "Bloodstone",
+  "s9": "Darkmatter",
+  "s8": "Blackhole",
   "s4": "Obsidian",
   "s2": "Garnet",
   "s3": "Ruby",
@@ -30,8 +32,8 @@ var SERVER_LABELS = {
   "s6": "Nightshade"
 };
 
-var PRIMARY_SERVERS = ["", "s4", "s2"];
-var SECONDARY_SERVERS = ["s1", "s3", "s5", "s7", "s6"];
+var PRIMARY_SERVERS = ["", "s1", "s9"];
+var SECONDARY_SERVERS = ["s8", "s4", "s2", "s3", "s5", "s7", "s6"];
 
 var LANG_MAP = {
   "english": "en", "eng": "en", "turkish": "tr", "turkce": "tr",
