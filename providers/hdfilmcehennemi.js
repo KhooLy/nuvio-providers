@@ -1,12 +1,337 @@
-var BASE = "https://www.hdfilmcehennemi.nl";
+var BASE = "https://hdfilmcehennemiv7.com";
+var PLAYER_REFERER = "https://dizipal1599.com/";
 var ADDON_NAME = "Hdfilmcehennemi";
 var USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+var PASSPHRASE = "3hPn4uCjTVtfYWcjIcoJQ4cL1WWk1qxXI39egLYOmNv6IblA7eKJz68uU3eLzux1biZLCms0quEjTYniGv5z1JcKbNIsDQFSeIZOBZJz4is6pD7UyWDggWWzTLBQbHcQFpBQdClnuQaMNUHtLHTpzCvZy33p6I7wFBvL4fnXBYH84aUIyWGTRvM2G5cfoNf4705tO2kv";
 var TMDB_API_KEY = (typeof __TMDB_KEY__ !== "undefined" && __TMDB_KEY__) ? __TMDB_KEY__ : "1865f43a0549ca50d341dd9ab8b29f49";
 var MAX_CANDIDATES = 5;
 
+var BROWSER_HEADERS = {
+    "User-Agent": USER_AGENT,
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+    "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
+    "Sec-Fetch-Dest": "document",
+    "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-Site": "none",
+    "Sec-Fetch-User": "?1",
+    "Upgrade-Insecure-Requests": "1",
+    "sec-ch-ua": "\"Chromium\";v=\"131\", \"Not_A Brand\";v=\"24\"",
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-platform": "\"Windows\""
+};
+
+function withBrowserHeaders(headers) {
+    var out = {};
+    for (var key in BROWSER_HEADERS) out[key] = BROWSER_HEADERS[key];
+    for (var extra in headers || {}) out[extra] = headers[extra];
+    return out;
+}
+var MASK64 = (1n << 64n) - 1n;
+var SHA512_K = [
+    0x428a2f98d728ae22n,0x7137449123ef65cdn,0xb5c0fbcfec4d3b2fn,0xe9b5dba58189dbbcn,
+    0x3956c25bf348b538n,0x59f111f1b605d019n,0x923f82a4af194f9bn,0xab1c5ed5da6d8118n,
+    0xd807aa98a3030242n,0x12835b0145706fben,0x243185be4ee4b28cn,0x550c7dc3d5ffb4e2n,
+    0x72be5d74f27b896fn,0x80deb1fe3b1696b1n,0x9bdc06a725c71235n,0xc19bf174cf692694n,
+    0xe49b69c19ef14ad2n,0xefbe4786384f25e3n,0x0fc19dc68b8cd5b5n,0x240ca1cc77ac9c65n,
+    0x2de92c6f592b0275n,0x4a7484aa6ea6e483n,0x5cb0a9dcbd41fbd4n,0x76f988da831153b5n,
+    0x983e5152ee66dfabn,0xa831c66d2db43210n,0xb00327c898fb213fn,0xbf597fc7beef0ee4n,
+    0xc6e00bf33da88fc2n,0xd5a79147930aa725n,0x06ca6351e003826fn,0x142929670a0e6e70n,
+    0x27b70a8546d22ffcn,0x2e1b21385c26c926n,0x4d2c6dfc5ac42aedn,0x53380d139d95b3dfn,
+    0x650a73548baf63den,0x766a0abb3c77b2a8n,0x81c2c92e47edaee6n,0x92722c851482353bn,
+    0xa2bfe8a14cf10364n,0xa81a664bbc423001n,0xc24b8b70d0f89791n,0xc76c51a30654be30n,
+    0xd192e819d6ef5218n,0xd69906245565a910n,0xf40e35855771202an,0x106aa07032bbd1b8n,
+    0x19a4c116b8d2d0c8n,0x1e376c085141ab53n,0x2748774cdf8eeb99n,0x34b0bcb5e19b48a8n,
+    0x391c0cb3c5c95a63n,0x4ed8aa4ae3418acbn,0x5b9cca4f7763e373n,0x682e6ff3d6b2b8a3n,
+    0x748f82ee5defb2fcn,0x78a5636f43172f60n,0x84c87814a1f0ab72n,0x8cc702081a6439ecn,
+    0x90befffa23631e28n,0xa4506cebde82bde9n,0xbef9a3f7b2c67915n,0xc67178f2e372532bn,
+    0xca273eceea26619cn,0xd186b8c721c0c207n,0xeada7dd6cde0eb1en,0xf57d4f7fee6ed178n,
+    0x06f067aa72176fban,0x0a637dc5a2c898a6n,0x113f9804bef90daen,0x1b710b35131c471bn,
+    0x28db77f523047d84n,0x32caab7b40c72493n,0x3c9ebe0a15c9bebcn,0x431d67c49c100d4cn,
+    0x4cc5d4becb3e42b6n,0x597f299cfc657e2an,0x5fcb6fab3ad6faecn,0x6c44198c4a475817n
+];
+
+var SBOX = [
+0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16];
+var INV_SBOX = new Array(256);
+for (var sbi = 0; sbi < 256; sbi++) INV_SBOX[SBOX[sbi]] = sbi;
+var RCON = [0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1b,0x36,0x6c,0xd8,0xab,0x4d,0x9a];
+
+function rotr(x, n) { return ((x >> BigInt(n)) | (x << BigInt(64 - n))) & MASK64; }
+
+function utf8ToBytes(str) {
+    if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(str);
+    var out = [], i, c;
+    for (i = 0; i < str.length; i++) {
+        c = str.charCodeAt(i);
+        if (c < 0x80) out.push(c);
+        else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+        else if (c < 0xd800 || c >= 0xe000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+        else {
+            i++;
+            c = 0x10000 + (((c & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
+            out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+        }
+    }
+    return new Uint8Array(out);
+}
+
+function bytesToUtf8(bytes) {
+    var out = "", i;
+    for (i = 0; i < bytes.length; i++) out += String.fromCharCode(bytes[i]);
+    try {
+        if (typeof TextDecoder !== "undefined") return new TextDecoder().decode(bytes);
+        return decodeURIComponent(escape(out));
+    } catch (e) { return out; }
+}
+
+function sha512(bytes) {
+    var H = [0x6a09e667f3bcc908n,0xbb67ae8584caa73bn,0x3c6ef372fe94f82bn,0xa54ff53a5f1d36f1n,
+             0x510e527fade682d1n,0x9b05688c2b3e6c1fn,0x1f83d9abfb41bd6bn,0x5be0cd19137e2179n];
+    var l = bytes.length;
+    var bitLen = BigInt(l) * 8n;
+    var withOne = l + 1;
+    var total = withOne + ((112 - withOne % 128) + 128) % 128 + 16;
+    var msg = new Uint8Array(total);
+    msg.set(bytes);
+    msg[l] = 0x80;
+    for (var b = 0; b < 8; b++) msg[total - 1 - b] = Number((bitLen >> BigInt(8 * b)) & 0xffn);
+    var w = new Array(80);
+    for (var off = 0; off < total; off += 128) {
+        for (var i = 0; i < 16; i++) {
+            var v = 0n;
+            for (var j = 0; j < 8; j++) v = (v << 8n) | BigInt(msg[off + i * 8 + j]);
+            w[i] = v;
+        }
+        for (var t = 16; t < 80; t++) {
+            var s0 = rotr(w[t-15],1) ^ rotr(w[t-15],8) ^ (w[t-15] >> 7n);
+            var s1 = rotr(w[t-2],19) ^ rotr(w[t-2],61) ^ (w[t-2] >> 6n);
+            w[t] = (w[t-16] + s0 + w[t-7] + s1) & MASK64;
+        }
+        var a=H[0],bb=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+        for (var t2 = 0; t2 < 80; t2++) {
+            var S1 = rotr(e,14) ^ rotr(e,18) ^ rotr(e,41);
+            var ch = (e & f) ^ ((~e & MASK64) & g);
+            var temp1 = (h + S1 + ch + SHA512_K[t2] + w[t2]) & MASK64;
+            var S0 = rotr(a,28) ^ rotr(a,34) ^ rotr(a,39);
+            var maj = (a & bb) ^ (a & c) ^ (bb & c);
+            var temp2 = (S0 + maj) & MASK64;
+            h=g; g=f; f=e; e=(d + temp1) & MASK64; d=c; c=bb; bb=a; a=(temp1 + temp2) & MASK64;
+        }
+        H[0]=(H[0]+a)&MASK64; H[1]=(H[1]+bb)&MASK64; H[2]=(H[2]+c)&MASK64; H[3]=(H[3]+d)&MASK64;
+        H[4]=(H[4]+e)&MASK64; H[5]=(H[5]+f)&MASK64; H[6]=(H[6]+g)&MASK64; H[7]=(H[7]+h)&MASK64;
+    }
+    var out = new Uint8Array(64);
+    for (var k = 0; k < 8; k++) for (var m = 0; m < 8; m++) out[k*8+m] = Number((H[k] >> BigInt(56 - 8*m)) & 0xffn);
+    return out;
+}
+
+function hmacSha512(keyBytes, msgBytes) {
+    var key = keyBytes;
+    if (key.length > 128) key = sha512(key);
+    var block = new Uint8Array(128);
+    block.set(key);
+    var ipad = new Uint8Array(128 + msgBytes.length);
+    var opad = new Uint8Array(128 + 64);
+    for (var i = 0; i < 128; i++) { ipad[i] = block[i] ^ 0x36; opad[i] = block[i] ^ 0x5c; }
+    ipad.set(msgBytes, 128);
+    var inner = sha512(ipad);
+    opad.set(inner, 128);
+    return sha512(opad);
+}
+
+function pbkdf2Sha512(passBytes, saltBytes, iterations, dkLen) {
+    var hLen = 64;
+    var blocks = Math.ceil(dkLen / hLen);
+    var dk = new Uint8Array(blocks * hLen);
+    for (var b = 1; b <= blocks; b++) {
+        var salt = new Uint8Array(saltBytes.length + 4);
+        salt.set(saltBytes);
+        salt[saltBytes.length] = (b >>> 24) & 255;
+        salt[saltBytes.length+1] = (b >>> 16) & 255;
+        salt[saltBytes.length+2] = (b >>> 8) & 255;
+        salt[saltBytes.length+3] = b & 255;
+        var u = hmacSha512(passBytes, salt);
+        var t = u.slice();
+        for (var c = 1; c < iterations; c++) {
+            u = hmacSha512(passBytes, u);
+            for (var x = 0; x < hLen; x++) t[x] ^= u[x];
+        }
+        dk.set(t, (b - 1) * hLen);
+    }
+    return dk.slice(0, dkLen);
+}
+
+function mul(a, b) {
+    var p = 0;
+    for (var i = 0; i < 8; i++) {
+        if (b & 1) p ^= a;
+        var hi = a & 0x80;
+        a = (a << 1) & 0xff;
+        if (hi) a ^= 0x1b;
+        b >>= 1;
+    }
+    return p & 0xff;
+}
+
+function expandKey(key) {
+    var Nk = 8, Nr = 14;
+    var w = new Array(4 * (Nr + 1));
+    for (var i = 0; i < Nk; i++) w[i] = [key[4*i], key[4*i+1], key[4*i+2], key[4*i+3]];
+    for (var i2 = Nk; i2 < 4 * (Nr + 1); i2++) {
+        var temp = w[i2-1].slice();
+        if (i2 % Nk === 0) {
+            temp.push(temp.shift());
+            temp = temp.map(function (x) { return SBOX[x]; });
+            temp[0] ^= RCON[(i2 / Nk) - 1];
+        } else if (i2 % Nk === 4) {
+            temp = temp.map(function (x) { return SBOX[x]; });
+        }
+        var prev = w[i2 - Nk];
+        w[i2] = [prev[0]^temp[0], prev[1]^temp[1], prev[2]^temp[2], prev[3]^temp[3]];
+    }
+    return w;
+}
+
+function aesDecryptBlock(block, w) {
+    var Nr = 14;
+    var state = [[],[],[],[]];
+    for (var i = 0; i < 16; i++) state[i % 4][Math.floor(i / 4)] = block[i];
+    for (var c0 = 0; c0 < 4; c0++) for (var r0 = 0; r0 < 4; r0++) state[r0][c0] ^= w[Nr*4 + c0][r0];
+    for (var round = Nr - 1; round >= 1; round--) {
+        for (var r1 = 1; r1 < 4; r1++) {
+            var row = state[r1];
+            state[r1] = row.map(function (_, c) { return row[(c - r1 + 4) % 4]; });
+        }
+        for (var r2 = 0; r2 < 4; r2++) for (var c2 = 0; c2 < 4; c2++) state[r2][c2] = INV_SBOX[state[r2][c2]];
+        for (var c3 = 0; c3 < 4; c3++) for (var r3 = 0; r3 < 4; r3++) state[r3][c3] ^= w[round*4 + c3][r3];
+        for (var c4 = 0; c4 < 4; c4++) {
+            var a = [state[0][c4], state[1][c4], state[2][c4], state[3][c4]];
+            state[0][c4] = mul(a[0],14)^mul(a[1],11)^mul(a[2],13)^mul(a[3],9);
+            state[1][c4] = mul(a[0],9)^mul(a[1],14)^mul(a[2],11)^mul(a[3],13);
+            state[2][c4] = mul(a[0],13)^mul(a[1],9)^mul(a[2],14)^mul(a[3],11);
+            state[3][c4] = mul(a[0],11)^mul(a[1],13)^mul(a[2],9)^mul(a[3],14);
+        }
+    }
+    for (var r4 = 1; r4 < 4; r4++) {
+        var row2 = state[r4];
+        state[r4] = row2.map(function (_, c) { return row2[(c - r4 + 4) % 4]; });
+    }
+    for (var r5 = 0; r5 < 4; r5++) for (var c5 = 0; c5 < 4; c5++) state[r5][c5] = INV_SBOX[state[r5][c5]];
+    for (var c6 = 0; c6 < 4; c6++) for (var r6 = 0; r6 < 4; r6++) state[r6][c6] ^= w[c6][r6];
+    var out = new Uint8Array(16);
+    for (var j = 0; j < 16; j++) out[j] = state[j % 4][Math.floor(j / 4)];
+    return out;
+}
+
+function aes256cbcDecrypt(key, iv, data) {
+    var w = expandKey(key);
+    var out = new Uint8Array(data.length);
+    var prev = iv;
+    for (var off = 0; off < data.length; off += 16) {
+        var dec = aesDecryptBlock(data.subarray(off, off + 16), w);
+        for (var i = 0; i < 16; i++) out[off + i] = dec[i] ^ prev[i];
+        prev = data.subarray(off, off + 16);
+    }
+    var pad = out[out.length - 1];
+    if (pad < 1 || pad > 16) return out;
+    return out.subarray(0, out.length - pad);
+}
+
+function b64ToBytes(s) {
+    if (typeof atob !== "undefined") {
+        var bin = atob(String(s).replace(/\s+/g, ""));
+        var out = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+    }
+    return new Uint8Array(Buffer.from(String(s).replace(/\s+/g, ""), "base64"));
+}
+
+function hexToBytes(s) {
+    var out = new Uint8Array(s.length >> 1);
+    for (var i = 0; i < out.length; i++) out[i] = parseInt(s.substr(i * 2, 2), 16);
+    return out;
+}
+
+function decryptPayload(pass, payload) {
+    var key = pbkdf2Sha512(utf8ToBytes(pass), hexToBytes(payload.salt), 999, 32);
+    var plain = aes256cbcDecrypt(key, hexToBytes(payload.iv), b64ToBytes(payload.ciphertext));
+    return bytesToUtf8(plain);
+}
+
+
+var SHA256_K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+
+function sha256Words(text) {
+    var bytes = utf8ToBytes(text);
+    var l = bytes.length;
+    var bitLen = l * 8;
+    var withOne = l + 1;
+    var total = withOne + ((56 - withOne % 64) + 64) % 64 + 8;
+    var msg = new Uint8Array(total);
+    msg.set(bytes);
+    msg[l] = 0x80;
+    var hi = Math.floor(bitLen / 0x100000000), lo = bitLen >>> 0;
+    msg[total-8]=(hi>>>24)&255; msg[total-7]=(hi>>>16)&255; msg[total-6]=(hi>>>8)&255; msg[total-5]=hi&255;
+    msg[total-4]=(lo>>>24)&255; msg[total-3]=(lo>>>16)&255; msg[total-2]=(lo>>>8)&255; msg[total-1]=lo&255;
+    var h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var w = new Int32Array(64);
+    function rr(x, n) { return (x >>> n) | (x << (32 - n)); }
+    for (var off = 0; off < total; off += 64) {
+        for (var i = 0; i < 16; i++) {
+            w[i] = (msg[off+i*4]<<24) | (msg[off+i*4+1]<<16) | (msg[off+i*4+2]<<8) | msg[off+i*4+3];
+        }
+        for (var j = 16; j < 64; j++) {
+            var s0 = rr(w[j-15],7) ^ rr(w[j-15],18) ^ (w[j-15]>>>3);
+            var s1 = rr(w[j-2],17) ^ rr(w[j-2],19) ^ (w[j-2]>>>10);
+            w[j] = (w[j-16] + s0 + w[j-7] + s1) | 0;
+        }
+        var a=h[0],b=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],hh=h[7];
+        for (var m = 0; m < 64; m++) {
+            var S1 = rr(e,6) ^ rr(e,11) ^ rr(e,25);
+            var ch = (e & f) ^ (~e & g);
+            var t1 = (hh + S1 + ch + SHA256_K[m] + w[m]) | 0;
+            var S0 = rr(a,2) ^ rr(a,13) ^ rr(a,22);
+            var maj = (a & b) ^ (a & c) ^ (b & c);
+            var t2 = (S0 + maj) | 0;
+            hh=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;
+        }
+        h[0]=(h[0]+a)|0; h[1]=(h[1]+b)|0; h[2]=(h[2]+c)|0; h[3]=(h[3]+d)|0;
+        h[4]=(h[4]+e)|0; h[5]=(h[5]+f)|0; h[6]=(h[6]+g)|0; h[7]=(h[7]+hh)|0;
+    }
+    return h.map(function (v) { return v >>> 0; });
+}
+
+function gateProof(config, html) {
+    var gate = config && config.gate;
+    if (!gate || !gate.n) return "";
+    var scope = "";
+    var at = String(html || "").indexOf("NP_GATE");
+    if (at !== -1) scope = String(html).slice(at, at + 800);
+    var saltMatch = /String\.fromCharCode\(([\d,]+)\)/.exec(scope);
+    var combined = !!saltMatch;
+    var salt = combined ? String.fromCharCode.apply(null, saltMatch[1].split(",").map(Number)) : "";
+    var wordIndex = combined ? 1 : 0;
+    var shift = combined ? 20 : (32 - (gate.b || 12));
+    var shape = /\)\[(\d+)\]>>>(\d+)/.exec(scope);
+    if (shape) {
+        wordIndex = parseInt(shape[1], 10);
+        shift = parseInt(shape[2], 10);
+    }
+    for (var i = 0; i < 100000000; i++) {
+        var value = String(i);
+        var input = combined ? (value + "|" + salt + "|" + gate.n) : (gate.n + ":" + value);
+        if ((sha256Words(input)[wordIndex] >>> shift) === 0) return value;
+    }
+    return "";
+}
+
+
 function fetchText(url, headers, options) {
-    var opt = { headers: headers || { "User-Agent": USER_AGENT }, redirect: "follow" };
-    if (options && options.method) opt.method = options.method;
+    var method = options && options.method;
+    var finalHeaders = method ? (headers || { "User-Agent": USER_AGENT }) : withBrowserHeaders(headers);
+    var opt = { headers: finalHeaders, redirect: "follow" };
+    if (method) opt.method = method;
     if (options && options.body) opt.body = options.body;
     var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     if (controller) opt.signal = controller.signal;
@@ -17,7 +342,7 @@ function fetchText(url, headers, options) {
             timer = setTimeout(function () {
                 if (controller) controller.abort();
                 resolve("");
-            }, 12000);
+            }, 15000);
         })
     ]).then(function (body) {
         clearTimeout(timer);
@@ -28,8 +353,8 @@ function fetchText(url, headers, options) {
     });
 }
 
-function fetchJson(url) {
-    return fetchText(url).then(function (b) {
+function fetchJson(url, headers, options) {
+    return fetchText(url, headers, options).then(function (b) {
         try { return JSON.parse(b); } catch (e) { return null; }
     });
 }
@@ -39,13 +364,6 @@ function normalize(value) {
         .replace(/[çÇ]/g, "c").replace(/[ğĞ]/g, "g").replace(/[ıİ]/g, "i")
         .replace(/[öÖ]/g, "o").replace(/[şŞ]/g, "s").replace(/[üÜ]/g, "u")
         .replace(/[^a-z0-9]+/g, " ").trim();
-}
-
-function text(value) {
-    return String(value || "")
-        .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, " ")
-        .replace(/<[^>]*>/g, " ")
-        .replace(/\s+/g, " ").trim();
 }
 
 function tmdbMeta(tmdbId, mediaType) {
@@ -60,7 +378,7 @@ function tmdbMeta(tmdbId, mediaType) {
     }).then(function (data) {
         if (!data) return null;
         var ext = data.external_ids || {};
-        var alt = data.alternative_titles && data.alternative_titles.results ? data.alternative_titles.results : [];
+        var alt = (data.alternative_titles && (isTv ? data.alternative_titles.results : data.alternative_titles.titles)) || [];
         return {
             isTv: isTv,
             imdbId: data.imdb_id || ext.imdb_id || "",
@@ -72,31 +390,51 @@ function tmdbMeta(tmdbId, mediaType) {
     });
 }
 
+var searchTokens = null;
+
+function getSearchTokens() {
+    if (searchTokens) return Promise.resolve(searchTokens);
+    return fetchText(BASE + "/", { "Referer": BASE + "/" }).then(function (html) {
+        var key = /name="cKey" value="([^"]+)"/.exec(html || "");
+        var val = /name="cValue" value="([^"]+)"/.exec(html || "");
+        if (!key || !val) return null;
+        searchTokens = { cKey: key[1], cValue: val[1] };
+        return searchTokens;
+    }).catch(function () { return null; });
+}
+
 function search(term) {
     if (String(term || "").trim().length < 2) return Promise.resolve([]);
-    var url = BASE + "/search/?q=" + encodeURIComponent(term);
-    return fetchText(url, {
-        "User-Agent": USER_AGENT,
-        "Referer": BASE + "/",
-        "Accept": "application/json",
-        "Content-Type": "application/json",
-        "X-Requested-With": "fetch"
+    return getSearchTokens().then(function (tokens) {
+        if (!tokens) return "";
+        var body = "cKey=" + encodeURIComponent(tokens.cKey) +
+            "&cValue=" + encodeURIComponent(tokens.cValue) +
+            "&type=hepsi&searchterm=" + encodeURIComponent(term);
+        return fetchText(BASE + "/bg/searchcontent", {
+            "User-Agent": USER_AGENT,
+            "Accept": "application/json, text/javascript, */*; q=0.01",
+            "Referer": BASE + "/",
+            "X-Requested-With": "XMLHttpRequest",
+            "Sec-Fetch-Mode": "cors",
+            "Sec-Fetch-Site": "same-origin",
+            "Sec-Fetch-Dest": "empty",
+            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+        }, { method: "POST", body: body });
     }).then(function (body) {
         var data = null;
         try { data = JSON.parse(body); } catch (e) { return []; }
-        var out = [], list = data && data.results ? data.results : [];
+        var list = data && data.data && data.data.result ? data.data.result : [];
+        var out = [];
         for (var i = 0; i < list.length; i++) {
-            var html = String(list[i] || "");
-            var href = /href="(https?:\/\/[^"]+)"/.exec(html);
-            if (!href) continue;
-            var kind = /class="type">([^<]+)</.exec(html);
-            var year = /class="year">(\d{4})</.exec(html);
-            var alt = /alt="([^"]*)"/.exec(html);
+            var item = list[i];
+            if (!item || !item.used_slug) continue;
             out.push({
-                url: href[1],
-                title: alt ? alt[1] : "",
-                year: year ? year[1] : "",
-                kind: kind ? kind[1].trim() : ""
+                url: BASE + "/" + item.used_slug,
+                title: item.object_name || "",
+                original: item.object_alternative_name || item.object_name_alternative || "",
+                imdb: item.object_related_imdb_id || "",
+                year: item.object_release_year ? String(item.object_release_year) : "",
+                kind: item.used_type || ""
             });
         }
         return out;
@@ -105,25 +443,33 @@ function search(term) {
 
 function scoreItem(item, meta) {
     var name = normalize(item.title);
-    var targets = [normalize(meta.title), normalize(meta.original)].filter(Boolean);
+    var alt = normalize(item.original);
+    var targets = [normalize(meta.title), normalize(meta.original)]
+        .concat((meta.alternatives || []).map(normalize))
+        .filter(Boolean);
     var best = 0;
     for (var i = 0; i < targets.length; i++) {
         var want = targets[i];
         if (!want) continue;
-        if (name === want) { best = Math.max(best, 100); continue; }
-        if (name.indexOf(want) !== -1 || want.indexOf(name) !== -1) { best = Math.max(best, 75); continue; }
+        if (name === want || alt === want) { best = Math.max(best, 100); continue; }
+        if (name.indexOf(want) !== -1 || want.indexOf(name) !== -1 ||
+            (alt && (alt.indexOf(want) !== -1 || want.indexOf(alt) !== -1))) {
+            best = Math.max(best, 75);
+            continue;
+        }
         var wantTokens = want.split(" ").filter(Boolean);
-        var nameTokens = name.split(" ").filter(Boolean);
+        var nameTokens = (name + " " + alt).split(" ").filter(Boolean);
         var matched = 0;
         for (var t = 0; t < wantTokens.length; t++) if (nameTokens.indexOf(wantTokens[t]) !== -1) matched++;
         if (wantTokens.length) best = Math.max(best, Math.round(65 * matched / Math.max(wantTokens.length, nameTokens.length)));
     }
+    if (meta.imdbId && item.imdb && item.imdb === meta.imdbId) best = Math.max(best, 200);
     if (meta.year && item.year) best += (item.year === meta.year) ? 10 : -50;
     return best;
 }
 
 function isKind(item, isTv) {
-    if (item.kind) return isTv ? /dizi/i.test(item.kind) : /film/i.test(item.kind);
+    if (item.kind) return isTv ? /series|dizi/i.test(item.kind) : /movie|film/i.test(item.kind);
     var series = /\/dizi\//.test(item.url);
     return isTv ? series : !series;
 }
@@ -140,460 +486,117 @@ function rankCandidates(items, meta) {
     return ranked.slice(0, MAX_CANDIDATES).map(function (x) { return x.item; });
 }
 
-function parsePage(html) {
-    var labels = {}, groups = [], m;
-    var lre = /<button[^>]*class="[^"]*language-link[^"]*"[^>]*>([\s\S]*?)<\/button>/g;
-    while ((m = lre.exec(html)) !== null) {
-        var lang = /data-lang="([^"]*)"/.exec(m[0]);
-        var label = text(m[1]);
-        if (lang && label) labels[lang[1]] = label;
-    }
-    var bre = /<div[^>]*class="[^"]*alternative-links[^"]*"([^>]*)>([\s\S]*?)<\/div>/g;
-    while ((m = bre.exec(html)) !== null) {
-        var code = /data-lang="([^"]*)"/.exec(m[1]);
-        var videos = [], vm;
-        var vre = /<button[^>]*class="[^"]*alternative-link[^"]*"([^>]*)>([\s\S]*?)<\/button>/g;
-        while ((vm = vre.exec(m[2])) !== null) {
-            var id = /data-video="(\d+)"/.exec(vm[1]);
-            if (!id) continue;
-            videos.push({ id: id[1], label: text(vm[2]) });
-        }
-        if (videos.length) groups.push({ lang: code ? code[1] : "", videos: videos });
-    }
-    return { labels: labels, groups: groups };
-}
-
-function findEpisode(html, season, episode) {
+function findEpisodeUrl(html, season, episode) {
     var s = parseInt(season, 10) || 1;
     var e = parseInt(episode, 10) || 1;
-    var re = /href="(https?:\/\/[^"]*\/sezon-(\d+)\/bolum-(\d+)(?:-[^"\/]*)?\/)"/g, m, out = null;
+    var re = /href="(https?:\/\/[^"]*\/bolum\/[^"]*?-(\d+)-sezon-(\d+)-bolum\/?)"/g, m, out = null;
     while ((m = re.exec(html)) !== null) {
-        if (parseInt(m[2], 10) !== s || parseInt(m[3], 10) !== e) continue;
-        if (!out || /\/bolum-\d+\/$/.test(m[1])) out = m[1];
+        if (parseInt(m[2], 10) === s && parseInt(m[3], 10) === e) out = m[1];
     }
     return out;
 }
 
-function embedUrl(id, referer) {
-    var url = BASE + "/video/" + id + "/";
-    return fetchText(url, {
-        "User-Agent": USER_AGENT,
-        "Referer": referer,
-        "Content-Type": "application/json",
-        "X-Requested-With": "fetch"
-    }).then(function (body) {
-        var data = null;
-        try { data = JSON.parse(body); } catch (e) { return null; }
-        var html = data && data.data && data.data.html ? String(data.data.html) : "";
-        var m = /data-src="([^"]+)"/.exec(html) || /src="([^"]+)"/.exec(html);
-        return m ? m[1].replace(/&amp;/g, "&") : null;
-    }).catch(function () { return null; });
+function unescapeHtml(value) {
+    return String(value || "")
+        .replace(/&quot;/g, "\"")
+        .replace(/&#0?39;/g, "'")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">");
 }
 
-function b64Binary(value) {
-    if (typeof atob === "function") return atob(String(value));
-    if (typeof Buffer !== "undefined") return Buffer.from(String(value), "base64").toString("binary");
-    return "";
-}
-
-function decodePayload(parts0) {
-    var parts = parts0.slice();
-    var size = parts.length - 2;
-    var first = size % 7;
-    var second = 8 + (size % 5);
-    var ops = parts.splice(second, 1)[0];
-    var seed = parts.splice(first, 1)[0];
-    if (!ops || !seed) return null;
-    var data = parts.join("");
-    var acc = 0, mix = 0, i, code;
-    for (i = 0; i < seed.length; i++) {
-        code = seed.charCodeAt(i);
-        acc = (acc * 53 + code) % 251;
-        mix = (mix + ((code << 2) ^ i)) & 255;
-    }
-    var key = (acc * 3 + mix) % 256;
-    var step = (mix % 11) + 5;
-    var rnd = ((mix * 251 + acc) % 65519) + 1;
-    for (i = ops.length - 1; i >= 0; i--) {
-        var op = ops.charAt(i);
-        if (op === "7") {
-            data = b64Binary(data);
-        } else if (op === "3") {
-            data = data.split("").reverse().join("");
-        } else {
-            var shift = (26 - ((op.charCodeAt(0) - 96) % 26)) % 26;
-            data = data.replace(/[a-zA-Z]/g, function (ch) {
-                var cc = ch.charCodeAt(0), base = cc <= 90 ? 65 : 97;
-                return String.fromCharCode((cc - base + shift) % 26 + base);
-            });
-        }
-    }
-    size = data.length;
-    var swaps = [];
-    for (i = size - 1; i >= 1; i--) {
-        rnd = (rnd * 89 + 53) % 65519;
-        swaps[i] = rnd % (i + 1);
-    }
-    var chars = data.split("");
-    for (i = 1; i < size; i++) {
-        var j = swaps[i], tmp = chars[i];
-        chars[i] = chars[j];
-        chars[j] = tmp;
-    }
-    data = chars.join("");
-    var state = key, out = "";
-    for (i = 0; i < data.length; i++) {
-        code = data.charCodeAt(i);
-        state = (state * 7 + step) % 256;
-        out += String.fromCharCode(code ^ state);
-        state = (state + code) % 256;
-    }
-    return /^https?:\/\//.test(out) ? out : null;
-}
-
-function parseTracks(html) {
-    var m = /tracks:\s*(\[[\s\S]*?\])\s*,\s*\w+:/.exec(html);
-    if (!m) return [];
-    var list = null;
-    try { list = JSON.parse(m[1]); } catch (e) { return []; }
-    var out = [];
-    for (var i = 0; i < list.length; i++) {
-        var file = list[i] && list[i].file;
-        if (!file) continue;
-        var url = file.charAt(0) === "/" ? BASE + file : file;
-        if (/\.vtt$/.test(url)) url += "/";
-        out.push({
-            url: url,
-            language: list[i].language || "tr",
-            name: list[i].label || ""
-        });
-    }
-    return out;
-}
-
-function extractCall(html) {
-    var split = /return\s+([\w$]+)\(\s*"((?:[^"\\]|\\.)*)"\.split\("([^"]*)"\)\s*\)/.exec(html);
-    if (split) return { name: split[1], parts: split[2].replace(/\\\//g, "/").replace(/\\u002F/gi, "/").split(split[3]) };
-    var array = /return\s+([\w$]+)\(\s*(\[[\s\S]*?\])\s*\)/.exec(html);
-    if (!array) return null;
-    try { return { name: array[1], parts: JSON.parse(array[2]) }; } catch (e) { return null; }
-}
-
-function jsUnescape(str) {
-    var out = "";
-    for (var i = 0; i < str.length; i++) {
-        var ch = str.charAt(i);
-        if (ch !== "\\") { out += ch; continue; }
-        i++;
-        var next = str.charAt(i);
-        if (next === "n") out += "\n";
-        else if (next === "r") out += "\r";
-        else if (next === "t") out += "\t";
-        else if (next === "b") out += "\b";
-        else if (next === "f") out += "\f";
-        else if (next === "v") out += "\v";
-        else if (next === "0") out += "\0";
-        else if (next === "x") { out += String.fromCharCode(parseInt(str.substr(i + 1, 2), 16)); i += 2; }
-        else if (next === "u") { out += String.fromCharCode(parseInt(str.substr(i + 1, 4), 16)); i += 4; }
-        else out += next;
-    }
-    return out;
-}
-
-function unpackPacked(html) {
-    var m = /}\(\s*'((?:[^'\\]|\\.)*)'\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*'((?:[^'\\]|\\.)*)'\s*\.split\(\s*'([^']*)'\s*\)\s*,\s*0\s*,\s*\{\s*\}\s*\)/.exec(html);
+function extractPlayerUrl(html) {
+    var m = /data-rm-k="true"[^>]*>([\s\S]*?)<\//.exec(html || "");
     if (!m) return null;
-    var p = jsUnescape(m[1]);
-    var a = parseInt(m[2], 10);
-    var c = parseInt(m[3], 10);
-    var k = jsUnescape(m[4]).split(m[5]);
-    if (!a || !c || k.length < c) return null;
-    function e(n) {
-        return (n < a ? "" : e(parseInt(n / a, 10))) + ((n = n % a) > 35 ? String.fromCharCode(n + 29) : n.toString(36));
-    }
-    while (c--) {
-        if (k[c]) p = p.replace(new RegExp("\\b" + e(c) + "\\b", "g"), k[c]);
-    }
-    return p;
+    var payload = null;
+    try { payload = JSON.parse(unescapeHtml(m[1].trim())); } catch (e) { return null; }
+    var url = "";
+    try { url = decryptPayload(PASSPHRASE, payload); } catch (e) { return null; }
+    if (url.indexOf("//") === 0) url = "https:" + url;
+    return /^https?:\/\//.test(url) ? url : null;
 }
 
-function functionSource(src, name) {
-    var start = src.indexOf("function " + name + "(");
-    if (start === -1) {
-        var m = new RegExp("var\\s+" + name + "\\s*=\\s*function\\s*\\(").exec(src);
-        if (m) start = m.index;
-    }
-    if (start === -1) return null;
-    var open = src.indexOf("{", start);
-    if (open === -1) return null;
-    var depth = 0;
-    for (var i = open; i < src.length; i++) {
-        if (src.charAt(i) === "{") depth++;
-        else if (src.charAt(i) === "}") {
-            depth--;
-            if (depth === 0) return src.slice(start, i + 1);
-        }
-    }
-    return null;
-}
-
-function decodeParams(fn) {
-    var charAt = /(\w+)\.charAt\(/.exec(fn);
-    if (!charAt) return null;
-    var ops = new RegExp("var\\s+" + charAt[1] + "\\s*=\\s*\"([^\"]*)\"").exec(fn);
-    var seeds = [], re = /var\s+\w+\s*=\s*"([A-Za-z0-9+/=]{16,})"/g, m;
-    while ((m = re.exec(fn)) !== null) seeds.push(m[1]);
-    if (!ops || !seeds.length) return null;
-    return { seed: seeds[0], ops: ops[1] };
-}
-
-function decodePayloadNew(parts, seed, ops) {
-    var data = parts.join("");
-    var acc = 0, mix = 0, i, code;
-    for (i = 0; i < seed.length; i++) {
-        code = seed.charCodeAt(i);
-        acc = (acc * 31 + code) % 251;
-        mix = (mix ^ (code + i)) & 255;
-    }
-    var key = (acc + mix) % 256;
-    var step = (acc % 13) + 3;
-    var rnd = ((acc * 256 + mix) % 65521) + 1;
-    for (i = ops.length - 1; i >= 0; i--) {
-        var op = ops.charAt(i);
-        if (op === "b") {
-            data = b64Binary(data);
-        } else if (op === "v") {
-            data = data.split("").reverse().join("");
-        } else {
-            var shift = (26 - ((op.charCodeAt(0) - 64) % 26)) % 26;
-            data = data.replace(/[a-zA-Z]/g, function (ch) {
-                var cc = ch.charCodeAt(0), base = cc <= 90 ? 65 : 97;
-                return String.fromCharCode((cc - base + shift) % 26 + base);
-            });
-        }
-    }
-    var size = data.length;
-    var swaps = [];
-    for (i = size - 1; i >= 1; i--) {
-        rnd = (rnd * 75 + 74) % 65537;
-        swaps[i] = rnd % (i + 1);
-    }
-    var chars = data.split("");
-    for (i = 1; i < size; i++) {
-        var j = swaps[i], tmp = chars[i];
-        chars[i] = chars[j];
-        chars[j] = tmp;
-    }
-    data = chars.join("");
-    var state = key, out = "";
-    for (i = 0; i < data.length; i++) {
-        code = data.charCodeAt(i);
-        state = (state + step) % 256;
-        out += String.fromCharCode(code ^ state);
-        state = (state + code) % 256;
-    }
-    return /^https?:\/\//.test(out) ? out : null;
-}
-
-function resolveRapidrame(url, referer, attempts) {
-    return fetchText(url, {
-        "User-Agent": USER_AGENT,
-        "Referer": referer,
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-        "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
-        "Sec-Fetch-Dest": "iframe",
-        "Sec-Fetch-Mode": "navigate",
-        "Sec-Fetch-Site": "same-origin"
-    }).then(function (html) {
-        if (!html || html.length < 10000) return null;
-        if (/Access denied|Uygulama desteklenmiyor|Just a moment/i.test(html)) return null;
-        var call = extractCall(html);
-        if (call && call.parts && call.parts.length >= 5) {
-            var stream = decodePayload(call.parts);
-            if (!stream) {
-                var src = unpackPacked(html);
-                var fn = src ? functionSource(src, call.name) : null;
-                var params = fn ? decodeParams(fn) : null;
-                if (params) stream = decodePayloadNew(call.parts, params.seed, params.ops);
-            }
-            if (stream) return { url: stream, tracks: parseTracks(html) };
-        }
-        if (attempts > 1) return resolveRapidrame(url, referer, attempts - 1);
-        return null;
-    }).catch(function () { return null; });
-}
-
-function buildRow(pageUrl, langLabel, videoLabel, stream) {
-    var title = [ADDON_NAME];
-    if (videoLabel) title.push(videoLabel);
-    if (langLabel) title.push(langLabel);
-    return {
-        name: ADDON_NAME,
-        title: title.join(" • "),
-        quality: "auto",
-        language: "tr",
-        type: "hls",
-        url: stream.url,
-        headers: { "User-Agent": USER_AGENT, "Referer": BASE + "/", "Origin": BASE },
-        subtitles: stream.tracks || []
-    };
-}
-
-function resolveGroup(pageUrl, labels, group) {
-    var langLabel = labels[group.lang] || "";
-    var videos = group.videos.filter(function (video) { return !/^close$/i.test(video.label); });
-    return Promise.all(videos.map(function (video) {
-        return embedUrl(video.id, pageUrl).then(function (embed) {
-            if (!embed || !/\/rplayer\//.test(embed)) return null;
-            return resolveRapidrame(embed, pageUrl, 3).then(function (stream) {
-                return stream ? buildRow(pageUrl, langLabel, video.label, stream) : null;
-            });
-        }).catch(function () { return null; });
-    })).then(function (rows) {
-        return rows.filter(Boolean);
+function resolveNewPlayer(config, playerUrl, origin, html) {
+    var headers = { "User-Agent": USER_AGENT, "Referer": playerUrl };
+    if (origin) headers.Origin = origin;
+    var proof = gateProof(config, html);
+    var suffix = proof ? ("&p=" + proof) : "";
+    var subtitles = (config.subtitles || []).filter(function (s) {
+        return s && s.url;
+    }).map(function (s) {
+        return { url: s.url + suffix, language: s.lang || "tr", name: s.label || "Subtitle" };
     });
+    var rows = [];
+    (config.sources || []).forEach(function (source) {
+        if (!source || !/^https?:\/\//i.test(source.master || "")) return;
+        rows.push({
+            name: ADDON_NAME,
+            title: ADDON_NAME + " • " + (source.title || "Orijinal"),
+            quality: "auto",
+            language: "tr",
+            type: "hls",
+            url: source.master + suffix,
+            headers: headers,
+            subtitles: subtitles
+        });
+    });
+    return rows;
 }
 
-function resolvePage(pageUrl) {
-    return fetchText(pageUrl, {
-        "User-Agent": USER_AGENT,
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8"
-    }).then(function (html) {
+function resolvePlayer(playerUrl) {
+    return fetchText(playerUrl, { "Referer": PLAYER_REFERER }).then(function (html) {
         if (!html) return [];
-        var page = parsePage(html);
-        if (!page.groups.length) return [];
-        return Promise.all(page.groups.map(function (group) {
-            return resolveGroup(pageUrl, page.labels, group);
-        })).then(function (lists) {
-            var out = [];
-            for (var i = 0; i < lists.length; i++) out = out.concat(lists[i]);
-            return out;
-        });
-    }).catch(function () { return []; });
+        var np = /window\.NP_CONFIG\s*=\s*(\{[\s\S]*?\});/.exec(html);
+        if (!np) return [];
+        var origin = (/^(https?:\/\/[^\/]+)/.exec(playerUrl) || [])[1] || "";
+        try { return resolveNewPlayer(JSON.parse(np[1]), playerUrl, origin, html); } catch (e) { return []; }
+    });
 }
 
 function tryCandidate(meta, item) {
-    if (meta.isTv) {
-        return fetchText(item.url, {
-            "User-Agent": USER_AGENT,
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-            "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8"
-        }).then(function (html) {
-            if (!html) return [];
-            var epUrl = findEpisode(html, meta.season, meta.episode);
-            if (!epUrl) return [];
-            console.log("[HFC][EPISODE] s=" + meta.season + " e=" + meta.episode + " -> " + epUrl);
-            return resolvePage(epUrl);
-        });
-    }
-    return resolvePage(item.url);
-}
-
-function tryCandidates(meta, items) {
-    var queue = items.slice();
-    return new Promise(function (resolve) {
-        if (!queue.length) return resolve([]);
-        var next = 0, inflight = 0, settled = false;
-
-        function done() {
-            inflight--;
-            if (next >= queue.length && inflight === 0) settle([]);
-            else tick();
-        }
-
-        function settle(rows) {
-            if (settled) return;
-            settled = true;
-            resolve(rows);
-        }
-
-        function tick() {
-            while (!settled && next < queue.length && inflight < 2) {
-                var item = queue[next++];
-                inflight++;
-                tryCandidate(meta, item).then(function (rows) {
-                    if (rows && rows.length) settle(rows);
-                    else done();
-                }).catch(done);
-            }
-        }
-
-        tick();
-    });
-}
-
-function uniqueTerms(terms) {
-    var out = [], seen = {};
-    for (var i = 0; i < terms.length; i++) {
-        var term = String(terms[i] || "").trim();
-        var key = normalize(term);
-        if (!term || seen[key]) continue;
-        seen[key] = true;
-        out.push(term);
-    }
-    return out;
-}
-
-function collectItems(groups, seen) {
-    var items = [];
-    for (var g = 0; g < groups.length; g++) {
-        for (var i = 0; i < groups[g].length; i++) {
-            var item = groups[g][i];
-            if (!item || !item.url || seen[item.url]) continue;
-            seen[item.url] = true;
-            items.push(item);
-        }
-    }
-    return items;
-}
-
-function alternativeTerms(meta, used) {
-    var alts = uniqueTerms(meta.alternatives || []);
-    var out = [];
-    for (var i = 0; i < alts.length; i++) {
-        var term = alts[i];
-        if (used[normalize(term)] || term.length < 3 || term.length > 60) continue;
-        if (!/^[\x20-\x7E]+$/.test(term)) continue;
-        out.push(term);
-        if (out.length >= 8) break;
-    }
-    return out;
+    return fetchText(item.url, { "Referer": BASE + "/" }).then(function (pageHtml) {
+        if (!pageHtml) return [];
+        if (!meta.isTv) return pageHtml;
+        var epUrl = findEpisodeUrl(pageHtml, meta.season, meta.episode);
+        if (!epUrl) return "";
+        return fetchText(epUrl, { "Referer": item.url });
+    }).then(function (mediaHtml) {
+        if (!mediaHtml) return [];
+        var playerUrl = extractPlayerUrl(mediaHtml);
+        if (!playerUrl) return [];
+        return resolvePlayer(playerUrl);
+    }).catch(function () { return []; });
 }
 
 function getStreams(tmdbId, mediaType, season, episode) {
-    console.log("[HFC][START] tmdbId=" + tmdbId + " type=" + mediaType + " s=" + season + " e=" + episode);
     return tmdbMeta(tmdbId, mediaType).then(function (meta) {
-        if (!meta || !meta.title) { console.log("[HFC][TMDB] no meta for id=" + tmdbId); return null; }
+        if (!meta || !meta.title) return [];
         meta.season = season;
         meta.episode = episode;
-        console.log("[HFC][TMDB] TR=" + meta.title + " EN=" + meta.original + " alt=" + (meta.alternatives || []).length + " year=" + meta.year);
-        var terms = uniqueTerms([meta.title, meta.original]);
-        var used = {};
-        for (var i = 0; i < terms.length; i++) used[normalize(terms[i])] = true;
-        return Promise.all(terms.map(search)).then(function (groups) {
-            var seen = {};
-            var items = collectItems(groups, seen);
-            var ranked = rankCandidates(items, meta);
-            console.log("[HFC][MATCH] candidates=" + ranked.length);
-            if (ranked.length) return tryCandidates(meta, ranked);
-            var alts = alternativeTerms(meta, used);
-            if (!alts.length) return [];
-            console.log("[HFC][ALT] terms=" + alts.join(" | "));
-            return Promise.all(alts.map(search)).then(function (altGroups) {
-                var altRanked = rankCandidates(collectItems(altGroups, seen), meta);
-                console.log("[HFC][ALT] candidates=" + altRanked.length);
-                return altRanked.length ? tryCandidates(meta, altRanked) : [];
-            });
+        var searches = [search(meta.title)];
+        if (meta.original && normalize(meta.original) !== normalize(meta.title)) searches.push(search(meta.original));
+        return Promise.all(searches).then(function (groups) {
+            var items = [], seen = {};
+            for (var g = 0; g < groups.length; g++) {
+                var group = groups[g] || [];
+                for (var i = 0; i < group.length; i++) {
+                    var item = group[i];
+                    if (seen[item.url]) continue;
+                    seen[item.url] = true;
+                    items.push(item);
+                }
+            }
+            var queue = rankCandidates(items, meta);
+            function next() {
+                if (!queue.length) return Promise.resolve([]);
+                var item = queue.shift();
+                return tryCandidate(meta, item).then(function (rows) {
+                    return rows && rows.length ? rows : next();
+                });
+            }
+            return next();
         });
-    }).then(function (streams) {
-        var out = streams || [];
-        console.log("[HFC][RETURN] streams=" + out.length);
-        return out;
-    }).catch(function (err) {
-        console.error("[Hdfilmcehennemi][ERROR] " + (err && err.message ? err.message : err));
-        return [];
-    });
+    }).catch(function () { return []; });
 }
 
 module.exports = { getStreams: getStreams };
