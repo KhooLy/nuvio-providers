@@ -116,7 +116,7 @@
     {
       "id": "hdfilmcehennemi",
       "name": "Hdfilmcehennemi",
-      "description": "Turkish dubbed and subtitled movies and series in HLS from hdfilmcehennemi.nl",
+      "description": "Turkish dubbed and subtitled movies and series in HLS from hdfilmcehennemi (hdfilmcehennemiv7.com)",
       "version": "1.0.0",
       "author": "KhooLy",
       "supportedTypes": [
@@ -138,7 +138,7 @@
     {
       "id": "diziyou",
       "name": "Diziyou",
-      "description": "Turkish dubbed and subtitled series in HLS from diziyou.one",
+      "description": "Turkish dubbed and subtitled series in HLS from diziyou.love",
       "version": "1.0.0",
       "author": "KhooLy",
       "supportedTypes": [
@@ -430,7 +430,7 @@
     {
       "id": "67movies",
       "name": "67Movies",
-      "description": "Movies and series in HLS/MP4 with multi-language subtitles from 67movies.st (via VidQueen servers)",
+      "description": "Movies and series in HLS/MP4 with multi-language subtitles from 67movies (via vidqueen.st servers)",
       "version": "1.0.0",
       "author": "KhooLy",
       "supportedTypes": [

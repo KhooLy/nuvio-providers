@@ -12,8 +12,8 @@ Multi-provider package for **Nuvio**, featuring scrapers for movie, series and a
 | **CizgiMax** | `cizgimax` | Turkish Cartoon/Anime Series | TR (multi-quality MP4) | `cizgimax.online` |
 | **SezonlukDizi** | `sezonlukdizi` | Turkish Series | TR Dublaj/Altyazı HLS | `sezonlukdizi.cc` |
 | **DiziPal** | `dizipal` | Movies & Series | TR Dublaj/Altyazı HLS | rotating (via `t.ly/dizipalgiris`) |
-| **Hdfilmcehennemi** | `hdfilmcehennemi` | Movies & Series | TR Dublaj/Altyazı HLS | `hdfilmcehennemi.nl` |
-| **Diziyou** | `diziyou` | Turkish Series | TR Dublaj/Altyazı HLS | `diziyou.one` |
+| **Hdfilmcehennemi** | `hdfilmcehennemi` | Movies & Series | TR Dublaj/Altyazı HLS | `hdfilmcehennemiv7.com` |
+| **Diziyou** | `diziyou` | Turkish Series | TR Dublaj/Altyazı HLS | `diziyou.love` |
 | **DiziBOX** | `dizibox` | Turkish Series | TR Dublaj/Altyazı HLS | `dizibox.live` |
 | **MovieBox** | `moviebox` | Movies & Series | Direct MP4 | MovieBox API |
 | **MoviesDrive** | `moviesdrive` | Movies & Series | EN / HI, HubCloud & Pixeldrain | `moviesdrive.christmas` |
@@ -24,7 +24,7 @@ Multi-provider package for **Nuvio**, featuring scrapers for movie, series and a
 | **Cinejoy** | `cinejoy` | Movies & Series | HLS + Stremio subtitles | `cinejoy.pk` |
 | **1Shows** | `oneshows` | Movies & Series | HLS via Vidy / VidFast / VidLink / VidRock, multi-language subs | `1shows.org` |
 | **321Movies** | `321movies` | Movies & Series | Adaptive HLS via the VixSrc backend, multi-audio & subs | `vixsrc.to` |
-| **67Movies** | `67movies` | Movies & Series | HLS & MP4 via VidQueen servers, multi-language subs | `67movies.st` |
+| **67Movies** | `67movies` | Movies & Series | HLS & MP4 via VidQueen servers, multi-language subs | `vidqueen.st` |
 
 ---
 
