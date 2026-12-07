@@ -11,9 +11,7 @@ for (const scraper of manifest.scrapers) {
     names[path.basename(scraper.filename)] = scraper.name;
 }
 
-const skip = new Set([
-    '2peckle.js'
-]);
+const skip = new Set([]);
 
 for (const file of fs.readdirSync(providersDir).sort()) {
     if (!file.endsWith('.js') || skip.has(file)) continue;

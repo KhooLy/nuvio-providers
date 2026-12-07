@@ -6,7 +6,6 @@ const providersDir = path.join(root, 'providers');
 const template = fs.readFileSync(path.join(__dirname, 'imdb.template.js'), 'utf8').trim();
 
 const skip = new Set([
-    '2peckle.js',
     'anikoto.js',
     'hianime.js',
     'vidy.js'

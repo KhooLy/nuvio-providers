@@ -268,28 +268,6 @@
       "supportsExternalPlayer": true
     },
     {
-      "id": "2peckle",
-      "name": "2Peckle",
-      "description": "Movies and series via 2Peckle with direct MP4 streams",
-      "version": "1.0.0",
-      "author": "KhooLy",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "filename": "providers/2peckle.js",
-      "enabled": true,
-      "hasSettings": false,
-      "formats": [
-        "mp4"
-      ],
-      "contentLanguage": [
-        "en"
-      ],
-      "disabledPlatforms": [],
-      "supportsExternalPlayer": true
-    },
-    {
       "id": "lamovie",
       "name": "LaMovie",
       "description": "Movies and series via LaMovie with HLS streams",

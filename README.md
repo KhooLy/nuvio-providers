@@ -18,7 +18,6 @@ Multi-provider package for **Nuvio**, featuring scrapers for movie, series and a
 | **MovieBox** | `moviebox` | Movies & Series | Direct MP4 | MovieBox API |
 | **MoviesDrive** | `moviesdrive` | Movies & Series | EN / HI, HubCloud & Pixeldrain | `moviesdrive.christmas` |
 | **VaPlayer** | `vaplayer` | Movies & Series | HLS | `vaplayer.ru` |
-| **2Peckle** | `2peckle` | Movies & Series | Direct MP4 | Pengu addon |
 | **LaMovie** | `lamovie` | Movies & Series | ES / EN HLS | `lamovie.org` |
 | **KissKH** | `kisskh` | Asian Drama & Anime Series | HLS + subtitles | `kisskh.co` |
 | **Cinejoy** | `cinejoy` | Movies & Series | HLS + Stremio subtitles | `cinejoy.pk` |
